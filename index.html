@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixIt</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for a cleaner look */
+        #chat-history::-webkit-scrollbar {
+            width: 6px;
+        }
+        #chat-history::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        #chat-history::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 3px;
+        }
+        #chat-history::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        .bouncing-loader {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .bouncing-loader > div {
+            width: 10px;
+            height: 10px;
+            margin: 3px;
+            border-radius: 50%;
+            background-color: #475569;
+            opacity: 0.8;
+            animation: bouncing-loader 0.6s infinite alternate;
+        }
+        .bouncing-loader > div:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .bouncing-loader > div:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        @keyframes bouncing-loader {
+            to {
+                opacity: 0.1;
+                transform: translateY(-8px);
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen">
+
+    <div class="w-full max-w-2xl mx-auto bg-white shadow-2xl rounded-2xl overflow-hidden flex flex-col" style="height: 90vh;">
+
+        <!-- Header -->
+        <header class="bg-slate-800 text-white p-4 shadow-md z-10 relative">
+            <h1 class="text-xl font-bold text-center">FixIt</h1>
+            <button id="end-chat-btn" class="hidden absolute top-1/2 right-4 -translate-y-1/2 bg-red-600 hover:bg-red-700 text-white font-bold py-1 px-3 rounded-lg text-sm transition">End Chat</button>
+        </header>
+
+        <!-- Initial View -->
+        <div id="initial-view" class="p-8 flex-grow flex flex-col justify-center">
+            <div class="text-center mb-8">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mx-auto text-slate-500"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                <h2 class="text-2xl font-bold text-slate-700 mt-4">Got a problem?</h2>
+                <p class="text-slate-500 mt-2">Tell me what's wrong, and I'll help you fix it at home.</p>
+            </div>
+            <form id="problem-form">
+                <div class="mb-4">
+                    <label for="product-name" class="block text-sm font-medium text-slate-600 mb-1">Product Name</label>
+                    <input type="text" id="product-name" placeholder="e.g., 'Coffee Maker', 'Laptop', 'Leaky Faucet'" class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                </div>
+                <div class="mb-6">
+                    <label for="problem-description" class="block text-sm font-medium text-slate-600 mb-1">Problem Description</label>
+                    <textarea id="problem-description" rows="3" placeholder="e.g., 'It's not turning on.', 'The screen is flickering.', 'It keeps dripping.'" class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-transform transform hover:scale-105">Start Troubleshooting</button>
+            </form>
+        </div>
+
+        <!-- Chat View -->
+        <div id="chat-view" class="hidden p-4 md:p-6 flex-grow flex flex-col overflow-hidden">
+            <div id="chat-history" class="flex-grow space-y-4 overflow-y-auto pr-2">
+                <!-- Chat messages will be appended here -->
+            </div>
+             <div id="loading-indicator" class="hidden py-4 flex justify-center items-center">
+                <div class="bouncing-loader">
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                </div>
+            </div>
+            <form id="chat-form" class="mt-4 flex items-center">
+                <input type="text" id="chat-input" placeholder="Type your answer..." class="flex-grow px-4 py-3 border border-slate-300 rounded-l-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" autocomplete="off">
+                <button type="submit" class="bg-indigo-600 text-white font-semibold py-3 px-6 rounded-r-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-indigo-500 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const initialView = document.getElementById('initial-view');
+        const chatView = document.getElementById('chat-view');
+        const problemForm = document.getElementById('problem-form');
+        const chatForm = document.getElementById('chat-form');
+        const productNameInput = document.getElementById('product-name');
+        const problemDescriptionInput = document.getElementById('problem-description');
+        const chatInput = document.getElementById('chat-input');
+        const chatHistory = document.getElementById('chat-history');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const endChatBtn = document.getElementById('end-chat-btn');
+
+        // State
+        let conversationHistory = [];
+        let isLoading = false;
+        const API_KEY = "AIzaSyBbGZKpL5oWUQjrqh_t4lo_wFnJzrFUd0A";
+        const MODEL_NAME = "gemini-2.5-flash-preview-05-20";
+        const systemPrompt = `You are a helpful DIY troubleshooting assistant.
+- First, understand the user's product and problem.
+- Ask clarifying questions one at a time to narrow down the issue. Be concise and clear.
+- Once you have enough information, provide a numbered list of potential solutions.
+- Start the final solution list with the exact phrase "SOLUTIONS:".
+- Keep your tone friendly and encouraging.
+- Do not ask more than 5 questions before providing solutions.`;
+        
+        // Event Listeners
+        problemForm.addEventListener('submit', handleInitialSubmit);
+        chatForm.addEventListener('submit', handleChatMessage);
+        endChatBtn.addEventListener('click', handleEndChat);
+
+        // --- Core Functions ---
+
+        async function handleInitialSubmit(e) {
+            e.preventDefault(); 
+            const productName = productNameInput.value.trim();
+            const problemDescription = problemDescriptionInput.value.trim();
+
+            if (!productName || !problemDescription) {
+                // Silently return if fields are empty. A visual error would be a good next step.
+                return; 
+            }
+
+            const initialPrompt = `Product: ${productName}\nProblem: ${problemDescription}`;
+            conversationHistory.push({ role: 'user', parts: [{ text: initialPrompt }] });
+
+            initialView.classList.add('hidden');
+            chatView.classList.remove('hidden');
+            chatView.classList.add('flex');
+            endChatBtn.classList.remove('hidden');
+
+            addMessageToUI('Getting started...', 'system');
+            await getApiResponse();
+        }
+
+        async function handleChatMessage(e) {
+            e.preventDefault(); 
+            if (isLoading) return;
+            const userMessage = chatInput.value.trim();
+            if (!userMessage) return;
+
+            addMessageToUI(userMessage, 'user');
+            chatInput.value = '';
+
+            // Add user message to history
+            conversationHistory.push({ role: 'user', parts: [{ text: userMessage }] });
+
+            await getApiResponse();
+        }
+
+        function handleEndChat() {
+            // 1. Switch views
+            chatView.classList.add('hidden');
+            initialView.classList.remove('hidden');
+            endChatBtn.classList.add('hidden');
+
+            // 2. Reset state
+            conversationHistory = [];
+            
+            // 3. Clear UI
+            chatHistory.innerHTML = '';
+            productNameInput.value = '';
+            problemDescriptionInput.value = '';
+
+            // 4. Reset chat form to its initial state
+            chatInput.value = '';
+            chatInput.placeholder = "Type your answer...";
+            setLoading(false); // This will re-enable inputs and hide the loader
+        }
+
+        async function getApiResponse() {
+            setLoading(true);
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${API_KEY}`;
+            const payload = {
+                contents: conversationHistory,
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+            };
+
+            try {
+                 const response = await fetchWithExponentialBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                    const errorBody = await response.json();
+                    throw new Error(`API Error: ${response.status} ${response.statusText} - ${errorBody.error.message}`);
+                }
+                
+                const result = await response.json();
+                const modelResponse = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (modelResponse) {
+                    conversationHistory.push({ role: 'model', parts: [{ text: modelResponse }] });
+                    addMessageToUI(modelResponse, 'bot');
+
+                    if (modelResponse.toUpperCase().startsWith('SOLUTIONS:')) {
+                        chatInput.disabled = true;
+                        chatInput.placeholder = "Troubleshooting complete!";
+                        chatForm.querySelector('button').disabled = true;
+                    }
+                } else {
+                     throw new Error('Received an empty response from the AI.');
+                }
+
+            } catch (error) {
+                console.error('Error fetching AI response:', error);
+                addMessageToUI(`Sorry, I ran into an error. Please try refreshing the page. \nDetails: ${error.message}`, 'error');
+            } finally {
+                setLoading(false);
+            }
+        }
+        
+        // --- API Fetch with Retry ---
+        
+        async function fetchWithExponentialBackoff(url, options, retries = 3, delay = 1000) {
+            try {
+                return await fetch(url, options);
+            } catch (error) {
+                if (retries > 0) {
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return fetchWithExponentialBackoff(url, options, retries - 1, delay * 2);
+                } else {
+                    throw error;
+                }
+            }
+        }
+
+
+        // --- UI Helper Functions ---
+
+        function setLoading(state) {
+            isLoading = state;
+            loadingIndicator.classList.toggle('hidden', !state);
+            chatInput.disabled = state;
+            chatForm.querySelector('button').disabled = state;
+        }
+
+        function addMessageToUI(text, sender) {
+            const messageWrapper = document.createElement('div');
+            const messageBubble = document.createElement('div');
+
+            messageWrapper.classList.add('flex', 'w-full');
+            messageBubble.classList.add('p-3', 'rounded-xl', 'max-w-lg', 'break-words');
+
+            // Format solutions
+            if (text.toUpperCase().startsWith('SOLUTIONS:')) {
+                text = text.substring(10).trim();
+                const solutionTitle = document.createElement('h3');
+                solutionTitle.textContent = 'Here are some potential solutions:';
+                solutionTitle.className = 'font-bold text-lg mb-2';
+                messageBubble.appendChild(solutionTitle);
+                
+                const steps = text.split(/\n\s*\d+\.\s*/).filter(Boolean);
+                const ol = document.createElement('ol');
+                ol.className = 'list-decimal list-inside space-y-2';
+                steps.forEach(step => {
+                    const li = document.createElement('li');
+                    li.innerHTML = parseSimpleMarkdown(step.trim());
+                    ol.appendChild(li);
+                });
+                messageBubble.appendChild(ol);
+
+            } else {
+                 messageBubble.innerHTML = parseSimpleMarkdown(text);
+            }
+
+            switch (sender) {
+                case 'user':
+                    messageWrapper.classList.add('justify-end');
+                    messageBubble.classList.add('bg-indigo-600', 'text-white', 'rounded-br-none');
+                    break;
+                case 'bot':
+                    messageWrapper.classList.add('justify-start');
+                    messageBubble.classList.add('bg-slate-200', 'text-slate-800', 'rounded-bl-none');
+                    break;
+                case 'system':
+                     messageWrapper.classList.add('justify-center');
+                     messageBubble.classList.add('bg-slate-100', 'text-slate-500', 'text-sm', 'text-center', 'w-full');
+                     break;
+                case 'error':
+                    messageWrapper.classList.add('justify-start');
+                    messageBubble.classList.add('bg-red-100', 'text-red-700', 'border', 'border-red-300', 'rounded-bl-none');
+                    break;
+            }
+
+            messageWrapper.appendChild(messageBubble);
+            chatHistory.appendChild(messageWrapper);
+            scrollToBottom();
+        }
+        
+        function parseSimpleMarkdown(text) {
+            // Convert **bold** to <strong>
+            let html = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            // Convert newlines to <br>
+            html = html.replace(/\n/g, '<br>');
+            return html;
+        }
+
+        function scrollToBottom() {
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+    </script>
+</body>
+</html>
